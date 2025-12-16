@@ -1,0 +1,96 @@
+create table Departments(
+id int identity(1,1)primary key,
+Name nvarchar(100) not null,
+ManagerID int null);
+
+
+create table Employees(
+id int identity(1,1) primary key,
+FullName nvarchar(200) not null,
+Position nvarchar(100) not null,
+DepartmentID int not null,
+CONSTRAINT FK_Employee_Department FOREIGN KEY (DepartmentID)
+REFERENCES Departments(id)
+ON DELETE CASCADE
+ON UPDATE CASCADE);
+
+
+alter table Departments
+add constraint FK_Department_Manager
+foreign key(ManagerID)
+references Employees(ID)
+on delete no action
+on update no action;
+
+
+create table EquipmentTypes(
+id int identity(1,1) primary key,
+Name nvarchar(100) not null);
+
+
+create table Equipments(
+id INT IDENTITY(1,1) PRIMARY KEY,
+Name NVARCHAR(150) NOT NULL,
+TypeID INT NOT NULL,
+SerialNumber NVARCHAR(100) NOT NULL,
+EmployeeID INT NULL,
+DateAdded DATE NOT NULL DEFAULT GETDATE(),
+Status NVARCHAR(50) NOT NULL CHECK (Status IN ('В работе','На списании','В ремонте')),
+CONSTRAINT FK_Equipments_Types FOREIGN KEY (TypeID)
+REFERENCES EquipmentTypes(ID)
+ON DELETE CASCADE
+ON UPDATE CASCADE,
+CONSTRAINT FK_Equipments_Employees FOREIGN KEY (EmployeeID)
+REFERENCES Employees(ID)
+ON DELETE SET NULL
+ON UPDATE CASCADE);
+
+
+CREATE INDEX IDX_Equipments_SerialNumber ON Equipments(SerialNumber);
+
+
+create table EquipmentHistories(
+id int identity(1,1) primary key,
+EquipmentID int not null,
+DateMoved DATE not null default getdate(),
+OldEmployeeID int null,
+NewEmployeeID int null,
+constraint FK_Histories_Equipments foreign key (EquipmentID)
+references Equipments(ID)
+ON DELETE CASCADE
+ON UPDATE CASCADE,
+
+constraint FK_Histories_OldEmployee foreign key (OldEmployeeID)
+references Employees(ID)
+ON DELETE NO ACTION
+ON UPDATE NO ACTION,
+
+constraint FK_Histories_NewEmployee foreign key (NewEmployeeID)
+references Employees(ID)
+ON DELETE NO ACTION
+ON UPDATE NO ACTION);
+
+
+CREATE TABLE SoftwareLicenses (
+ID INT IDENTITY(1,1) PRIMARY KEY,
+Name NVARCHAR(150) NOT NULL,
+Vendor NVARCHAR(100) NOT NULL,
+LicenseKey NVARCHAR(100) NOT NULL,
+ExpirationDate DATE NOT NULL
+);
+
+
+CREATE TABLE InstalledSoftwares (
+EquipmentID INT NOT NULL,
+LicenseID INT NOT NULL,
+InstallDate DATE NOT NULL DEFAULT GETDATE(),
+PRIMARY KEY (EquipmentID, LicenseID),
+CONSTRAINT FK_Installed_Equipments FOREIGN KEY (EquipmentID)
+REFERENCES Equipments(ID)
+ON DELETE CASCADE
+ON UPDATE CASCADE,
+CONSTRAINT FK_Installed_Licenses FOREIGN KEY (LicenseID)
+REFERENCES SoftwareLicenses(ID)
+ON DELETE CASCADE
+ON UPDATE CASCADE
+);
